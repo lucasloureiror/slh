@@ -5,112 +5,185 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Service Level Helper</title>
 <meta name="description" content="Turn an SLO or SLA into a downtime budget, find the minimum probing frequency, or work out availability from downtime.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<meta name="theme-color" content="#141719">
+<meta name="author" content="Lucas Loureiro">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="index.html" aria-label="slh home"><b>slh</b></a>
-    <nav aria-label="Sections">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap top">
+    <div class="identity">
+      <a class="author" href="https://loureiro.tech/">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="12.5" stroke-width="2.2" opacity=".65"/>
+          <ellipse cx="32" cy="32" rx="27.9" ry="10.7" stroke-width="1.8" stroke-dasharray="3 3.5" transform="rotate(23 32 32)"/>
+          <ellipse cx="32" cy="32" rx="25" ry="8.9" stroke-width="3.4" transform="rotate(-23 32 32)"/>
+          <circle cx="32" cy="32" r="4.8" fill="currentColor"/>
+          <circle cx="54.4" cy="26.4" r="3.8" fill="currentColor"/>
+        </svg>loureiro.tech</a>
+      <span aria-hidden="true">/</span>
+      <a class="brand" href="index.html" aria-label="SLH home">slh<span aria-hidden="true">_</span></a>
+    </div>
+    <nav aria-label="Main">
       <a href="index.html" aria-current="page">Calculator</a>
       <a href="usage.html">Usage</a>
       <a href="probe.html">Probe algorithm</a>
       <a href="faq.html">FAQ</a>
-      <a class="nav-ext" href="https://github.com/lucasloureiror/slh">GitHub</a>
     </nav>
-  </header>
-
-  <main>
-    <div class="intro">
-      <h1 id="headline">How much downtime does <em>99.9%</em> allow?</h1>
-      <p>Service Level Helper turns an SLO or SLA into an error budget for every period, finds how often you need to probe to stay inside it, and works back from downtime to availability.</p>
+    <div class="actions">
+      <a href="https://github.com/lucasloureiror/slh">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      <button type="button" id="theme" aria-label="Light theme" hidden>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
     </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="intro">
+    <div class="lead">
+      <h1>Service Level <em>Helper</em></h1>
+      <noscript>Enable JavaScript for calculations or read the <a href="usage.html">usage guide</a>.</noscript>
+      <p id="summary" role="status" aria-atomic="true"></p>
+    </div>
+    <figure id="timing" aria-hidden="true" hidden>
+      <svg viewBox="0 0 500 148" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M20 0H0V20" stroke="var(--line)" stroke-width="1"/>
+          </pattern>
+          <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+            <path d="M0 0V7" stroke="var(--accent)" stroke-width="2"/>
+          </pattern>
+        </defs>
+        <rect x="60" y="20" width="420" height="100" fill="url(#grid)" stroke="none"/>
+        <path d="M60 40H480M60 100H480" stroke="var(--control)" stroke-dasharray="2 5"/>
+        <text x="46" y="45" text-anchor="end">up</text>
+        <text x="46" y="105" text-anchor="end">down</text>
+        <g class="outage">
+          <rect x="160" y="40" width="220" height="60" fill="url(#hatch)" opacity=".38" stroke="none"/>
+          <path d="M160 20V139M380 20V139" stroke="var(--muted)" stroke-dasharray="3 4"/>
+          <path class="trace" d="M60 40H160V100H380V40H480"/>
+          <circle cx="160" cy="40" r="3.5" fill="var(--bg)"/>
+          <circle cx="380" cy="40" r="3.5" fill="var(--bg)"/>
+          <text x="160" y="13">failure</text>
+          <text x="380" y="13">recovery</text>
+          <path id="dimension" d="M160 134h60m100 0h60m-214-4-6 4 6 4m208-8 6 4-6 4"/>
+        </g>
+        <path class="trace steady" d="M60 40H480"/>
+        <text x="270" y="139" id="elapsed"></text>
+      </svg>
+    </figure>
+  </div>
 
-    <section id="calculator" aria-label="Calculator">
-      <form class="console" id="form" autocomplete="off" novalidate>
-        <div class="inputs">
-          <div class="modes" role="tablist" aria-label="Calculation">
-            <button type="button" role="tab" id="mode-budget" aria-selected="true" data-mode="budget">Error budget</button>
-            <button type="button" role="tab" id="mode-reverse" aria-selected="false" data-mode="reverse">Reverse</button>
-          </div>
+  <form id="form" autocomplete="off" novalidate>
+    <div class="toolbar">
+      <div class="modes" role="group" aria-label="Calculation mode">
+        <button type="button" id="mode-budget" aria-pressed="true" data-mode="budget">Find downtime</button>
+        <button type="button" id="mode-reverse" aria-pressed="false" data-mode="reverse">Find availability</button>
+      </div>
+      <button type="button" id="copy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"/></svg>
+        <span role="status">Copy link</span>
+      </button>
+    </div>
+    <label id="manual" hidden>Copy this link<input readonly type="text"></label>
+    <section class="inputs" aria-label="Calculator settings">
+      <div class="field" data-for="budget">
+        <div class="level-label"><label for="sl">Availability target</label><span id="nines"></span></div>
+        <div class="level-input">
+          <input type="text" id="sl" inputmode="decimal" value="99.9" aria-describedby="sl-hint" spellcheck="false">
+          <span id="suffix" aria-hidden="true">%</span>
+        </div>
+        <span class="hint" id="sl-hint">Type a percentage or choose one below.</span>
+        <div id="presets" role="group" aria-label="Service level presets">
+          <button type="button" data-sl="99">99%</button>
+          <button type="button" data-sl="99.5">99.5%</button>
+          <button type="button" data-sl="99.9">99.9%</button>
+          <button type="button" data-sl="99.95">99.95%</button>
+          <button type="button" data-sl="99.99">99.99%</button>
+          <button type="button" data-sl="99.999">99.999%</button>
+        </div>
+      </div>
 
-          <div class="field" data-for="budget">
-            <label for="sl">Service level</label>
-            <input type="text" id="sl" inputmode="decimal" value="99.9" aria-describedby="sl-hint">
-            <span class="hint" id="sl-hint">A percentage like 99.95, or a number of nines like 4.</span>
-            <div id="presets">
-              <div class="nines" role="group" aria-label="Number of nines">
-                <button type="button" data-sl="99"><b>99%</b><span>2 nines</span><small>S3 Standard-IA</small></button>
-                <button type="button" data-sl="99.9"><b>99.9%</b><span>3 nines</span><small>S3 Standard</small></button>
-                <button type="button" data-sl="99.99"><b>99.99%</b><span>4 nines</span><small>DynamoDB, EC2 multi-AZ</small></button>
-                <button type="button" data-sl="99.999"><b>99.999%</b><span>5 nines</span><small>DynamoDB global tables</small></button>
-              </div>
-              <div class="chips" role="group" aria-label="Other common service levels">
-                <button type="button" data-sl="99.5">99.5% <small>EC2 instance</small></button>
-                <button type="button" data-sl="99.95">99.95%</button>
-              </div>
-              <span class="hint">Examples are AWS <a href="https://aws.amazon.com/legal/service-level-agreements/">SLA commitments</a> for monthly uptime.</span>
-            </div>
-          </div>
+      <div class="field" data-for="reverse" hidden>
+        <span class="label" id="outage-label">Total downtime</span>
+        <div class="duration" role="group" aria-labelledby="outage-label" aria-describedby="outage-hint">
+          <label>Days<input type="number" id="out-d" min="0" step="1" value="0" inputmode="numeric"></label>
+          <label>Hours<input type="number" id="out-h" min="0" step="1" value="5" inputmode="numeric"></label>
+          <label>Minutes<input type="number" id="out-m" min="0" step="1" value="45" inputmode="numeric"></label>
+          <label>Seconds<input type="number" id="out-s" min="0" step="1" value="30" inputmode="numeric"></label>
+        </div>
+        <span class="hint" id="outage-hint">Add up all outages in the period.</span>
+      </div>
 
-          <div class="field" data-for="reverse" hidden>
-            <span class="label" id="outage-label">Total downtime</span>
-            <div class="duration" role="group" aria-labelledby="outage-label" aria-describedby="outage-hint">
-              <div><label for="out-d">Days</label><input type="number" id="out-d" min="0" step="1" value="0" inputmode="numeric"></div>
-              <div><label for="out-h">Hours</label><input type="number" id="out-h" min="0" step="1" value="5" inputmode="numeric"></div>
-              <div><label for="out-m">Minutes</label><input type="number" id="out-m" min="0" step="1" value="45" inputmode="numeric"></div>
-              <div><label for="out-s">Seconds</label><input type="number" id="out-s" min="0" step="1" value="30" inputmode="numeric"></div>
-            </div>
-            <span class="hint" id="outage-hint">Add up all the outages in the period. 90 minutes works as well as 1 hour 30 minutes.</span>
-          </div>
-
-          <div class="field">
-            <label for="hours">Hours per day</label>
-            <input type="number" id="hours" min="1" max="24" step="1" value="24" aria-describedby="hours-hint">
-            <span class="hint" id="hours-hint">Use fewer than 24 for a service that only has to be up during business hours.</span>
-          </div>
-
-          <div data-for="budget" class="field">
-            <label class="toggle" style="text-transform:none;letter-spacing:0;font-size:15px;color:var(--fg)"><input type="checkbox" id="probe-on"> Add probe frequency</label>
-            <div class="probe-fields" id="probe-fields" hidden>
-              <div class="field">
-                <label for="mttr">Mean time to repair</label>
-                <input type="text" id="mttr" value="0h20m" aria-describedby="mttr-hint">
-                <span class="hint" id="mttr-hint">Like 0h20m or 1h.</span>
-              </div>
-              <div class="row2">
-                <div class="field">
-                  <label for="incidents">Incidents</label>
-                  <input type="number" id="incidents" min="1" step="1" value="3">
-                </div>
-                <div class="field">
-                  <label for="probes">Probes to alert</label>
-                  <input type="number" id="probes" min="1" step="1" value="2">
-                </div>
-              </div>
-              <span class="hint">Incidents you expect per period, and failed probes needed before an alert fires.</span>
-            </div>
+      <details id="options">
+        <summary>More options <span id="settings"></span></summary>
+        <div class="hours">
+          <div><label for="hours">Hours per day</label><span class="hint" id="hours-hint">Count only scheduled hours</span></div>
+          <div class="stepper">
+            <button type="button" id="minus" aria-label="Decrease hours per day">−</button>
+            <input type="number" id="hours" min="1" max="24" step="1" value="24" inputmode="numeric" aria-describedby="hours-hint">
+            <button type="button" id="plus" aria-label="Increase hours per day">+</button>
           </div>
         </div>
 
-        <div class="results" aria-live="polite">
-          <div class="summary" id="summary"></div>
-          <p class="error" id="error" hidden></p>
-          <div class="table-scroll"><table id="table"></table></div>
-          <div class="legend" id="legend" hidden><span class="l-repair">Repair time (MTTR × incidents)</span><span class="l-buffer">Left for detection</span></div>
+        <div data-for="budget" class="probe">
+          <label class="toggle">
+            <input type="checkbox" id="probe-on" aria-controls="probe-fields">
+            Add probe frequency
+          </label>
+          <div id="probe-fields" hidden>
+            <label for="mttr">Mean time to repair</label>
+            <input type="text" id="mttr" value="0h20m" aria-describedby="mttr-hint" spellcheck="false">
+            <span class="hint" id="mttr-hint">Use a duration like 20m or 1h30m.</span>
+            <div class="pair">
+              <label>Incidents<input type="number" id="incidents" min="1" step="1" value="3" inputmode="numeric"></label>
+              <label>Probes to alert<input type="number" id="probes" min="1" step="1" value="2" inputmode="numeric"></label>
+            </div>
+            <span class="hint">Expected incidents per period and failed checks before an alert. <a href="probe.html">How it works</a></span>
+          </div>
         </div>
-      </form>
+        <details data-for="budget" id="aws">
+          <summary>AWS SLA examples</summary>
+          <div class="examples">
+            <button type="button" data-sl="99">S3 Standard-IA <span>99%</span></button>
+            <button type="button" data-sl="99.5">EC2 instance <span>99.5%</span></button>
+            <button type="button" data-sl="99.9">S3 Standard <span>99.9%</span></button>
+            <button type="button" data-sl="99.99">DynamoDB, EC2 multi-AZ <span>99.99%</span></button>
+            <button type="button" data-sl="99.999">DynamoDB global tables <span>99.999%</span></button>
+            <a href="https://aws.amazon.com/legal/service-level-agreements/">AWS monthly uptime agreements ↗</a>
+          </div>
+        </details>
+      </details>
+      <p id="error" role="alert" hidden></p>
     </section>
-  </main>
 
-  <footer>
-    <span>Service Level Helper is licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</span>
-    <span><a href="https://github.com/lucasloureiror/slh">Source on GitHub</a></span>
-  </footer>
-</div>
+    <section class="results" aria-label="Results">
+      <div id="breakdown">
+        <table id="table" aria-label="Results by period"></table>
+        <div id="legend" hidden>
+          <span>Repair time</span><span>Time for detection</span>
+          <p>Probe intervals are experimental. <a href="probe.html">See the formula</a></p>
+        </div>
+        <p class="note" id="warning" hidden></p>
+        <details id="explanation">
+          <summary>How it’s calculated</summary>
+          <div id="working"></div>
+          <p id="scenario"></p>
+        </details>
+      </div>
+    </section>
+  </form>
+</main>
+<footer class="wrap">
+  <span><a href="https://loureiro.tech/">Lucas Loureiro</a></span>
+  <span><a href="https://github.com/lucasloureiror/slh">Source on GitHub</a> <span aria-hidden="true">/</span> <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a></span>
+</footer>
 <script src="calc.js"></script>
 <script src="app.js"></script>
 </body>

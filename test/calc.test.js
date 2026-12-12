@@ -83,3 +83,25 @@ test("reverse", () => {
   assert.deepEqual(full, ["76.0069", "96.5724", "99.2118", "99.7334", "99.9343"]);
   assert.equal(SLH.reverse("2d", 24)[0].availability, 0);
 });
+
+test("sub-second budgets and intervals remain distinct from zero", () => {
+  const rows = SLH.downtimeBudget("5", 24).rows;
+  assert.equal(rows[0].downtime, 0.864);
+  assert.equal(SLH.probeFrequency(rows, "0s", 1, 2)[0].frequency, 0.432);
+  assert.equal(SLH.probeFrequency([{ downtime: 1.5 }], "1s", 1, 2)[0].frequency, 0.25);
+  assert.equal(SLH.probeFrequency([{ downtime: 1 }], "1s", 1, 2)[0].frequency, null);
+  assert.equal(SLH.downtimeBudget("15", 24).rows[0].downtime, 8.64e-11);
+  assert.equal(SLH.downtimeBudget("100%", 24).rows[0].downtime, 0);
+});
+
+test("reject durations and repairs outside the safe integer range", () => {
+  assert.throws(() => SLH.timeStringToSeconds("9".repeat(400) + "d"), /too large/);
+  assert.throws(() => SLH.probeFrequency([], "9007199254740991s", 2, 1), /too large/);
+});
+
+test("custom schedules handle exact boundaries and zero downtime", () => {
+  assert.equal(SLH.reverse("8h", 8)[0].availability, 0);
+  assert.equal(SLH.reverse("0s", 8)[0].availability, 100);
+  assert.deepEqual(budget("99,9%", 8), budget("3", 8));
+  assert.equal(SLH.downtimeBudget("5%", 8).rows[0].downtime, 27360);
+});

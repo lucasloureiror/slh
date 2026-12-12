@@ -5,42 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Usage · Service Level Helper</title>
 <meta name="description" content="How to use Service Level Helper: error budgets, probe frequency, reverse calculations and hours per day.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<meta name="theme-color" content="#141719">
+<meta name="author" content="Lucas Loureiro">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="index.html" aria-label="slh home"><b>slh</b></a>
-    <nav aria-label="Sections">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap top">
+    <div class="identity">
+      <a class="author" href="https://loureiro.tech/">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="12.5" stroke-width="2.2" opacity=".65"/>
+          <ellipse cx="32" cy="32" rx="27.9" ry="10.7" stroke-width="1.8" stroke-dasharray="3 3.5" transform="rotate(23 32 32)"/>
+          <ellipse cx="32" cy="32" rx="25" ry="8.9" stroke-width="3.4" transform="rotate(-23 32 32)"/>
+          <circle cx="32" cy="32" r="4.8" fill="currentColor"/>
+          <circle cx="54.4" cy="26.4" r="3.8" fill="currentColor"/>
+        </svg>loureiro.tech</a>
+      <span aria-hidden="true">/</span>
+      <a class="brand" href="index.html" aria-label="SLH home">slh<span aria-hidden="true">_</span></a>
+    </div>
+    <nav aria-label="Main">
       <a href="index.html">Calculator</a>
       <a href="usage.html" aria-current="page">Usage</a>
       <a href="probe.html">Probe algorithm</a>
       <a href="faq.html">FAQ</a>
-      <a class="nav-ext" href="https://github.com/lucasloureiror/slh">GitHub</a>
     </nav>
-  </header>
-
-  <main>
-    <article class="doc">
-      <h1>Usage</h1>
-      <h3>Error budget</h3>
-      <p>Enter a service level to get the maximum downtime allowed in each period. You can type a percentage like <code>99.95</code> or a number of nines: <code>4</code> is the same as <code>99.99</code>. Add a <code>%</code> to force a plain percentage, like <code>5%</code>.</p>
-      <h3>Probe frequency</h3>
-      <p>Turn on <em>Add probe frequency</em> and enter your mean time to repair, expected incidents and failed probes to alert. The table then shows how often you need to probe in each period. See <a href="probe.html">how it is calculated</a>.</p>
-      <h3>Reverse</h3>
-      <p>Switch to <em>Reverse</em> and enter the total downtime as days, hours, minutes and seconds. The table shows the availability that downtime leaves you with in each period.</p>
-      <h3>Hours per day</h3>
-      <p>Set it below 24 for a service that only has to be up during business hours. Every period gets shorter accordingly.</p>
-    </article>
-  </main>
-
-  <footer>
-    <span>Service Level Helper is licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</span>
-    <span><a href="https://github.com/lucasloureiror/slh">Source on GitHub</a></span>
-  </footer>
-</div>
+    <div class="actions">
+      <a href="https://github.com/lucasloureiror/slh">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      <button type="button" id="theme" aria-label="Light theme" hidden>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <article class="doc">
+    <a class="back" href="index.html">← Back to calculator</a>
+    <h1>Usage</h1>
+    <h2>Find downtime</h2>
+    <p>Enter your service level objective (SLO) or the uptime promised in a service level agreement (SLA). Each row shows the most downtime you can afford in that period. Select a row and open <em>How it’s calculated</em> to see the math and a practical example.</p>
+    <p>Try <a href="index.html?sl=99.95">99.95%</a> or type a count of nines. For example, <code>4</code> means <code>99.99%</code>. Add a percent sign if you mean a literal percentage such as <code>5%</code>.</p>
+    <h2>Hours per day</h2>
+    <p>Under <em>More options</em>, set <em>Hours per day</em> to 24 for a service that runs around the clock. If the service only needs to be up for <a href="index.html?sl=99.9&amp;hours=8&amp;period=weekly">8 hours a day</a>, the weekly budget covers 56 hours. The calculator counts all seven days.</p>
+    <h2>Probe frequency</h2>
+    <p>Open <em>More options</em> and turn on <em>Add probe frequency</em>. Enter your mean time to repair, the number of incidents you expect per period and how many consecutive checks must fail to trigger an alert.</p>
+    <p>The table shows the longest interval you can leave between checks under these assumptions. See the <a href="probe.html">worked example</a>.</p>
+    <h2>Find availability</h2>
+    <p>Switch to <em>Find availability</em> and enter the total downtime in days, hours, minutes and seconds. For example, see how <a href="index.html?mode=reverse&amp;outage=90m">90 minutes of downtime</a> affects availability across all five periods.</p>
+    <h2>Share a calculation</h2>
+    <p>Select a row to highlight its result, then choose <em>Copy link</em>. The link includes the active inputs and selected period. All calculations run in your browser.</p>
+  </article>
+</main>
+<footer class="wrap">
+  <span><a href="https://loureiro.tech/">Lucas Loureiro</a></span>
+  <span><a href="https://github.com/lucasloureiror/slh">Source on GitHub</a> <span aria-hidden="true">/</span> <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a></span>
+</footer>
 </body>
 </html>

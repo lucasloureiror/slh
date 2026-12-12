@@ -5,48 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FAQ · Service Level Helper</title>
 <meta name="description" content="Answers about periods, number-of-nines shorthand, hours per day, and sharing calculations in Service Level Helper.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<meta name="theme-color" content="#141719">
+<meta name="author" content="Lucas Loureiro">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="index.html" aria-label="slh home"><b>slh</b></a>
-    <nav aria-label="Sections">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap top">
+    <div class="identity">
+      <a class="author" href="https://loureiro.tech/">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="12.5" stroke-width="2.2" opacity=".65"/>
+          <ellipse cx="32" cy="32" rx="27.9" ry="10.7" stroke-width="1.8" stroke-dasharray="3 3.5" transform="rotate(23 32 32)"/>
+          <ellipse cx="32" cy="32" rx="25" ry="8.9" stroke-width="3.4" transform="rotate(-23 32 32)"/>
+          <circle cx="32" cy="32" r="4.8" fill="currentColor"/>
+          <circle cx="54.4" cy="26.4" r="3.8" fill="currentColor"/>
+        </svg>loureiro.tech</a>
+      <span aria-hidden="true">/</span>
+      <a class="brand" href="index.html" aria-label="SLH home">slh<span aria-hidden="true">_</span></a>
+    </div>
+    <nav aria-label="Main">
       <a href="index.html">Calculator</a>
       <a href="usage.html">Usage</a>
       <a href="probe.html">Probe algorithm</a>
       <a href="faq.html" aria-current="page">FAQ</a>
-      <a class="nav-ext" href="https://github.com/lucasloureiror/slh">GitHub</a>
     </nav>
-  </header>
-
-  <main>
-    <article class="doc">
-      <h1>FAQ</h1>
-      <dl class="faq">
-        <dt>How long is a month?</dt>
-        <dd>An average month of 30.44 days. Quarters are 90 days and years are 365 days.</dd>
-        <dt>Why does 5 mean 99.999% and not 5%?</dt>
-        <dd>Any value from 1 up to (but not including) 16 is read as a number of nines, so <code>1</code> is 90%, <code>3</code> is 99.9% and <code>3.5</code> is 99.968%. Service levels that low aren't realistic targets, so the shorthand takes priority. If you do mean a plain percentage, add the percent sign: <code>5%</code> is 5%.</dd>
-        <dt>What does hours per day change?</dt>
-        <dd>It shortens every period. With 12 hours, a week is 7 × 12 hours, which suits a service that only has to be up during business hours. It applies to reverse calculations too.</dd>
-        <dt>Why is a period marked as not achievable?</dt>
-        <dd>The repair time for your expected incidents (MTTR × incidents) already uses up the whole downtime budget for that period, so there's no time left to detect them. Lower the MTTR or the incident count, or pick a longer period.</dd>
-        <dt>How do I write the mean time to repair?</dt>
-        <dd>Days, hours, minutes and seconds in that order, each optional: <code>1d</code>, <code>90m</code>, <code>1h30m</code>, <code>2d4h</code>.</dd>
-        <dt>Can I share a calculation?</dt>
-        <dd>Yes. The page address updates as you type, so copying it shares the same inputs.</dd>
-      </dl>
-    </article>
-  </main>
-
-  <footer>
-    <span>Service Level Helper is licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</span>
-    <span><a href="https://github.com/lucasloureiror/slh">Source on GitHub</a></span>
-  </footer>
-</div>
+    <div class="actions">
+      <a href="https://github.com/lucasloureiror/slh">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      <button type="button" id="theme" aria-label="Light theme" hidden>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <article class="doc">
+    <a class="back" href="index.html">← Back to calculator</a>
+    <h1>FAQ</h1>
+    <dl class="faq">
+      <dt>How long is a month?</dt>
+      <dd>An average month of 30.44 days. Quarters are 90 days and years are 365 days.</dd>
+      <dt>Why does 5 mean 99.999% and not 5%?</dt>
+      <dd>Any value from 1 up to (but not including) 16 is read as a number of nines, so <code>1</code> is 90%, <code>3</code> is 99.9% and <code>3.5</code> is about 99.968%. Add the percent sign to enter a literal percentage such as <code>5%</code>.</dd>
+      <dt>What does hours per day change?</dt>
+      <dd>It shortens every period. With 12 hours, a week is 7 × 12 hours, which suits a service that only has to be up during business hours. It applies to reverse calculations too.</dd>
+      <dt>Why is a period marked as not achievable?</dt>
+      <dd>The repair time for your expected incidents (MTTR × incidents) already uses up the whole downtime budget for that period, so there's no time left to detect them. Lower the MTTR or the incident count, or pick a longer period.</dd>
+      <dt>How do I write the mean time to repair?</dt>
+      <dd>Use days, hours, minutes and seconds in that order. You can skip units, as in <code>1d</code>, <code>90m</code>, <code>1h30m</code> or <code>2d4h</code>.</dd>
+      <dt>How does rounding work?</dt>
+      <dd>Budgets and probe intervals use the full calculated duration. The display rounds down to whole seconds. A positive duration below one second appears as <em>under 1s</em>.</dd>
+      <dt>Can I share a calculation?</dt>
+      <dd>Yes. The page address updates as you type, so you can use <em>Copy link</em> to share the inputs and selected period.</dd>
+    </dl>
+  </article>
+</main>
+<footer class="wrap">
+  <span><a href="https://loureiro.tech/">Lucas Loureiro</a></span>
+  <span><a href="https://github.com/lucasloureiror/slh">Source on GitHub</a> <span aria-hidden="true">/</span> <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a></span>
+</footer>
 </body>
 </html>

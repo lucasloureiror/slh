@@ -59,7 +59,9 @@ const SLH = (() => {
       throw new Error(`"${str}" is not a valid duration. Use days, hours, minutes and seconds in that order, like 1d, 1h30m or 0h20m.`);
     }
     const [, d = 0, h = 0, m = 0, s = 0] = match;
-    return Number(d) * 86400 + Number(h) * 3600 + Number(m) * 60 + Number(s);
+    const seconds = Number(d) * 86400 + Number(h) * 3600 + Number(m) * 60 + Number(s);
+    if (!Number.isSafeInteger(seconds)) throw new Error("This duration is too large to calculate accurately.");
+    return seconds;
   }
 
   // Accepts "," or "." decimals. A value from 1 up to (not including) 16 is
@@ -74,7 +76,7 @@ const SLH = (() => {
       throw new Error("Enter a service level as a percentage like 99.9, or a number of nines like 3.");
     }
     if (!explicitPercent && value >= 1 && value < 16) {
-      return { percent: denoise(100 - Math.pow(10, 2 - value)), nines: value };
+      return { percent: 100 - 10 ** (2 - value), nines: value };
     }
     if (value <= 0 || value > 100) {
       throw new Error("A service level has to be above 0% and at most 100%.");
@@ -84,11 +86,13 @@ const SLH = (() => {
 
   function downtimeBudget(serviceLevel, hoursPerDay) {
     const sl = parseServiceLevel(serviceLevel);
+    // Subtracting a long run of nines from 100 loses significant digits.
+    const unavailable = sl.nines === null ? (100 - sl.percent) / 100 : 10 ** -sl.nines;
     return {
       ...sl,
       rows: periods(hoursPerDay).map((p) => ({
         ...p,
-        downtime: denoise((p.seconds * (100 - sl.percent)) / 100),
+        downtime: denoise(p.seconds * unavailable),
       })),
     };
   }
@@ -98,10 +102,11 @@ const SLH = (() => {
   // doesn't cover the repair time gets frequency null.
   function probeFrequency(rows, mttr, incidents, probes) {
     const repair = timeStringToSeconds(mttr) * incidents;
+    if (!Number.isSafeInteger(repair)) throw new Error("Total repair time is too large to calculate accurately.");
     return rows.map((row) => ({
       ...row,
       repair,
-      frequency: Math.trunc(row.downtime) > repair ? (row.downtime - repair) / (incidents * probes) : null,
+      frequency: row.downtime > repair ? (row.downtime - repair) / (incidents * probes) : null,
     }));
   }
 

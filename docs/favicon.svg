@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">loureiro.tech</title>
+  <rect width="64" height="64" rx="12" fill="#141719"/>
+  <g fill="none" stroke="#9edcbd" stroke-linecap="round">
+    <circle cx="32" cy="32" r="12.5" stroke-width="2.2" opacity=".58"/>
+    <ellipse cx="32" cy="32" rx="27.9" ry="10.7" stroke-width="1.8" opacity=".52" stroke-dasharray="3 3.5" transform="rotate(23 32 32)"/>
+    <ellipse cx="32" cy="32" rx="25" ry="8.9" stroke-width="3.8" transform="rotate(-23 32 32)"/>
+  </g>
+  <circle cx="32" cy="32" r="4.8" fill="#9edcbd"/>
+  <circle cx="54.4" cy="26.4" r="3.8" fill="#9edcbd"/>
+</svg>
